@@ -110,6 +110,29 @@ aside{display:flex;flex-direction:column;padding:21px 24px}
 #batchBox label{margin:0}#batchBox button{font-size:13px;padding:8px}#rangeAdd{margin-left:auto}
 #batchActions button{font-size:13px;margin:6px auto;color:var(--blue)}
 #payment label{margin:10px 0}#payment input{font-size:16px;padding:8px}
+
+#themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+#themes button{padding:9px 2px;display:grid;gap:6px;justify-items:center;font-size:12px;background:var(--wash,#f5f8ff);color:#18233c;position:relative}
+#themes button:before{content:'';height:22px;width:42px;border-radius:20px;background:linear-gradient(115deg,var(--tone),var(--end));box-shadow:0 2px 4px #17234515}
+#themes button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone)}
+#themes button[aria-pressed=true]:after{content:'✓';position:absolute;top:10px;color:white;font-size:14px}
+#rateMonth{border-top:1px solid var(--edge);margin-top:16px;padding-top:16px;font-weight:650}
+html[data-theme] body{--edge:color-mix(in srgb,var(--blue) 16%,white);--ink:color-mix(in srgb,var(--blue) 23%,#141527);background:var(--wash);color:var(--ink)}
+html[data-theme] :is(#logo,.fund,#hire,.primary,.scope [aria-pressed=true],#batchGrid [aria-pressed=true]){background:linear-gradient(120deg,var(--blue),var(--end));color:white;border-color:transparent}
+html[data-theme] .selected{background:var(--wash);border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--blue)}
+html[data-theme] :is(#pricePanel,.total,.working .add,.add,.archived,.outside,button:not(.primary):hover){background:var(--wash)}
+html[data-theme] :is(#priceTitle,#pricePanel button,#shareBtn,.add,.archive,.cards summary,em){color:var(--blue)}
+html[data-theme] :is(.today b:after){background:var(--blue)}
+html[data-theme] :is(.total b,article,aside,section,button,input,header,.idle,.rest,.day:not(.selected)){border-color:var(--edge)}
+html[data-theme] :is(.a,.b,.c,.d,.e,.f){--t:color-mix(in srgb,var(--c) 11%,white)}
+html[data-theme] .a{--c:var(--blue)}
+html[data-theme=pink] .c{--c:#6745b4}
+html[data-theme=lavender] .c{--c:#b42b6c}
+html[data-theme=mint] .b{--c:#3360b5}
+html[data-theme=peach] .d{--c:#3961b0}
+html[data-theme] :is(button,input,summary,select){accent-color:var(--blue);outline-color:var(--blue)}
+html[data-theme] .fund svg{color:#ffffff52}
+html[data-theme] #fileMenu button:hover{color:var(--blue)}
 </style>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="box" viewBox="0 0 24 24"><path d="M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13 22 7.5M12 13V22M7 5 17 10.25V14"/></symbol>
@@ -131,8 +154,8 @@ aside{display:flex;flex-direction:column;padding:21px 24px}
 <dialog id="links"><div class="row"><h3>Ссылка на копию</h3><button class="plain" id="dismissLink">✕</button></div><p>Все, у кого есть ссылка, увидят смены и зарплаты за все месяцы, включая архив. Изменения не синхронизируются. Отозвать ссылку нельзя.</p><input readonly id="shareUrl" aria-label="Ссылка на табель"><button id="copyUrl" class="primary wide">Скопировать ссылку</button><button id="nativeShare" class="wide">Отправить…</button></dialog><dialog id="staff"><form><div class="row"><h3>Сотрудники</h3><button type="button" class="plain" id="closeStaff" aria-label="Закрыть">✕</button></div>
 <p class="muted">«В архив» сохраняет смены и зарплату. Сотрудник останется в табеле за месяцы, когда он работал.</p><div id="names"></div><button type="button" class="wide" id="more">＋ Добавить сотрудника</button>
 <button class="primary wide">Сохранить список</button></form></dialog>
-<dialog id="payment"><form><div class="row"><h3>Настройки оплаты</h3><button type="button" class="plain" id="close" aria-label="Закрыть">✕</button></div><br>
-<p id="rateMonth"></p>
+<dialog id="payment"><form><div class="row"><h3>Настройки</h3><button type="button" class="plain" id="close" aria-label="Закрыть">✕</button></div><br>
+<b>Тема оформления</b><div id="themes" role="group" aria-label="Тема оформления"></div><small id="themeInfo">Тема сразу сохраняется в этом браузере.</small><p id="rateMonth"></p>
 <div class="scope"><button type="button" id="baseMode">Весь месяц</button><button type="button" id="batchMode">Выбрать дни</button></div>
 <div id="batchBox" hidden>
 <div class="line"><label>С <select id="rangeA"></select></label><label>по <select id="rangeB"></select></label><button type="button" id="rangeAdd">Выделить</button></div>
@@ -430,6 +453,35 @@ const legacyCode=i=>'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ'[i]|
 const color=i=>'abcdef'[i%6]
 const sum=(list,prop)=>list.reduce((v,row)=>v+row[prop],0)
 const template=document.documentElement.cloneNode(true)
+const themes=[
+ ['blue','Синяя','#0055ff','#1670ef','#eff2f8'],
+ ['pink','Розовая','#bb2168','#e23d83','#fff0f6'],
+ ['lavender','Лавандовая','#7040ba','#9661d7','#f4efff'],
+ ['mint','Мятная','#007468','#00927f','#e9f8f4'],
+ ['peach','Персиковая','#b64622','#dd6844','#fff2e9'],
+ ['berry','Вишнёвая','#922243','#c53a55','#fbeef1']
+]
+const themeKey='pvz-local-theme'
+function setTheme(id){
+ const [name,,tone,end,wash]=themes.find(t=>t[0]===id)||themes[0]
+ const root=document.documentElement
+ if(name==='blue')delete root.dataset.theme
+ else root.dataset.theme=name
+ for(const [k,v] of Object.entries({'--blue':tone,'--end':end,'--wash':wash}))root.style.setProperty(k,v)
+ document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===name)))
+}
+for(const [id,title,tone,end,wash] of themes){
+ const b=document.createElement('button')
+ b.type='button';b.dataset.choice=id;b.textContent=title
+ b.style.cssText='--tone:'+tone+';--end:'+end+';--wash:'+wash
+ b.onclick=()=>{
+  setTheme(id)
+  try{localStorage.setItem(themeKey,id)}catch{$('#themeInfo').textContent='Браузер не разрешил сохранить тему.'}
+ }
+ $('#themes').append(b)
+}
+try{setTheme(localStorage.getItem(themeKey))}catch{setTheme('blue')}
+
 let snapshot=JSON.parse($('#snapshot').textContent)
 if(location.hash.startsWith('#t=')){
  const bytes=Uint8Array.from(atob(location.hash.slice(3).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
